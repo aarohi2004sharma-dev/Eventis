@@ -4,6 +4,11 @@ from enum import Enum
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
+def _normalize_email_value(value: EmailStr) -> str:
+    """Normalize email addresses by stripping whitespace and lowercasing."""
+    return str(value).strip().lower()
+
+
 class UserRole(str, Enum):
     """Allowed user roles in request and response schemas."""
 
@@ -45,7 +50,27 @@ class UserRegister(BaseModel):
     @classmethod
     def normalize_email(cls, value: EmailStr) -> str:
         """Normalize email addresses to lowercase for consistent uniqueness checks."""
-        return str(value).strip().lower()
+        return _normalize_email_value(value)
+
+
+class UserLogin(BaseModel):
+    """Schema for user login credentials."""
+
+    email: EmailStr
+    password: str = Field(..., min_length=1, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: EmailStr) -> str:
+        """Normalize email addresses consistently with registration."""
+        return _normalize_email_value(value)
+
+
+class TokenResponse(BaseModel):
+    """Schema for JWT login responses."""
+
+    access_token: str
+    token_type: str = "bearer"
 
 
 class UserResponse(UserBase):

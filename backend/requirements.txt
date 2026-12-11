@@ -3,5 +3,6 @@ uvicorn
 sqlalchemy
 pydantic
 email-validator
+PyJWT
 pytest
 httpx
