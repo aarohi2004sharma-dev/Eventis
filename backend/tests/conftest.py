@@ -1,8 +1,10 @@
+from fastapi.testclient import TestClient
 import pytest
 
 from app.database.base import Base
 from app.database.connection import create_db_engine
-from app.database.session import create_session_factory
+from app.database.session import create_session_factory, get_db
+from app.main import app
 
 
 @pytest.fixture()
@@ -31,3 +33,18 @@ def db_session(test_engine):
         yield session
     finally:
         session.close()
+
+
+@pytest.fixture()
+def client(db_session):
+    """Provide a FastAPI TestClient using the isolated test database session."""
+
+    def _override_get_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_get_db
+    try:
+        with TestClient(app) as test_client:
+            yield test_client
+    finally:
+        app.dependency_overrides.clear()
