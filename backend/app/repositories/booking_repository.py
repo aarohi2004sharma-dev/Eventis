@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 import time
-from typing import Callable, Optional, TypeVar
+from typing import Callable, List, Optional, TypeVar
 
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
@@ -109,3 +109,56 @@ def create_booking_record(
     db.add(booking)
     db.flush()
     return booking
+
+
+def get_bookings_by_user_id(db: Session, user_id: int) -> List[Booking]:
+    """Return all bookings belonging to user_id ordered from newest to oldest."""
+    return (
+        db.query(Booking)
+        .filter(Booking.user_id == user_id)
+        .order_by(Booking.booking_date.desc(), Booking.id.desc())
+        .all()
+    )
+
+
+def get_booking_by_id(db: Session, booking_id: int) -> Optional[Booking]:
+    """Fetch a booking by ID inside the active transaction."""
+    query = db.query(Booking).filter(Booking.id == booking_id)
+    if not _is_sqlite_session(db):
+        query = query.with_for_update()
+    return query.first()
+
+
+def mark_booking_cancelled(db: Session, *, booking_id: int) -> bool:
+    """Atomically transition a Confirmed booking to Cancelled."""
+    updated_rows = (
+        db.query(Booking)
+        .filter(
+            Booking.id == booking_id,
+            Booking.status == BookingStatus.CONFIRMED,
+        )
+        .update(
+            {Booking.status: BookingStatus.CANCELLED},
+            synchronize_session=False,
+        )
+    )
+    return updated_rows == 1
+
+
+def restore_available_seats(db: Session, *, event_id: int, tickets: int) -> bool:
+    """Atomically restore cancelled tickets back to Event.available_seats."""
+    if tickets <= 0 or tickets > _SQLITE_MAX_INT:
+        return False
+
+    updated_rows = (
+        db.query(Event)
+        .filter(
+            Event.id == event_id,
+            Event.available_seats + tickets <= Event.total_seats,
+        )
+        .update(
+            {Event.available_seats: Event.available_seats + tickets},
+            synchronize_session=False,
+        )
+    )
+    return updated_rows == 1
