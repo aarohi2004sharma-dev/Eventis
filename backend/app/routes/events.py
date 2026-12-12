@@ -6,7 +6,12 @@ from sqlalchemy.orm import Session
 from app.core.dependencies import require_admin
 from app.database.session import get_db
 from app.models.user import User
-from app.schemas.event import EventCreate, EventResponse, EventUpdate
+from app.schemas.event import (
+    EventAddSeatsRequest,
+    EventCreate,
+    EventResponse,
+    EventUpdate,
+)
 from app.services import event_service
 from app.services.event_service import (
     DuplicateEventCodeError,
@@ -157,3 +162,31 @@ def delete_event(
         ) from exc
 
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/{event_id}/add-seats",
+    response_model=EventResponse,
+    status_code=status.HTTP_200_OK,
+)
+def add_event_seats(
+    event_id: int,
+    seat_data: EventAddSeatsRequest,
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> EventResponse:
+    """Increase total and available seats for an existing event (Admin only)."""
+    try:
+        event = event_service.add_event_seats(db, event_id, seat_data.seats)
+    except EventNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+    except InvalidEventUpdateError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(exc),
+        ) from exc
+
+    return EventResponse.model_validate(event)

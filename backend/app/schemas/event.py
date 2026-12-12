@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Optional
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
 
 
 def _ensure_available_seats_within_total(
@@ -55,6 +55,12 @@ class EventUpdate(BaseModel):
     def validate_seat_capacity(self) -> "EventUpdate":
         _ensure_available_seats_within_total(self.total_seats, self.available_seats)
         return self
+
+
+class EventAddSeatsRequest(BaseModel):
+    """Schema for adding seats to an event via POST /api/events/{event_id}/add-seats."""
+
+    seats: StrictInt = Field(..., ge=1)
 
 
 class EventResponse(EventBase):

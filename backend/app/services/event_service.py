@@ -245,3 +245,21 @@ def delete_event(db: Session, event_id: int) -> None:
         event_repository.delete_event(db, event)
     except IntegrityError as exc:
         raise EventDeletionConflictError() from exc
+
+
+def add_event_seats(db: Session, event_id: int, seats: int) -> Event:
+    """Atomically increase total_seats and available_seats by the requested count."""
+    if isinstance(seats, bool) or not isinstance(seats, int) or seats < 1:
+        raise InvalidEventUpdateError("seats must be a positive integer")
+
+    try:
+        updated_event = event_repository.add_event_seats(
+            db, event_id=event_id, seats=seats
+        )
+    except ValueError as exc:
+        raise InvalidEventUpdateError(str(exc)) from exc
+
+    if updated_event is None:
+        raise EventNotFoundError()
+
+    return updated_event
