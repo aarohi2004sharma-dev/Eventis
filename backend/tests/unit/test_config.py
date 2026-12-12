@@ -39,3 +39,13 @@ def test_development_generates_non_empty_ephemeral_secret(monkeypatch):
 
     assert isinstance(dev_settings.jwt_secret_key, str)
     assert len(dev_settings.jwt_secret_key) >= 16
+
+
+@pytest.mark.parametrize("bad_algorithm", ["none", "NONE", "RS256", ""])
+def test_insecure_or_unsupported_jwt_algorithm_is_rejected(monkeypatch, bad_algorithm):
+    """Configuration must reject 'none' or unsupported JWT signing algorithms."""
+    monkeypatch.setenv("ENVIRONMENT", "development")
+    monkeypatch.setenv("JWT_ALGORITHM", bad_algorithm)
+
+    with pytest.raises(ValueError):
+        Settings()

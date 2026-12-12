@@ -5,6 +5,7 @@ import secrets
 # environments. Existing JWTs become invalid after an application restart
 # unless JWT_SECRET_KEY is explicitly configured in the environment.
 _EPHEMERAL_DEV_JWT_SECRET = secrets.token_urlsafe(32)
+ALLOWED_JWT_ALGORITHMS = {"HS256", "HS384", "HS512"}
 
 
 class Settings:
@@ -28,7 +29,11 @@ class Settings:
             secret_key = _EPHEMERAL_DEV_JWT_SECRET
 
         self.jwt_secret_key: str = secret_key
-        self.jwt_algorithm: str = os.getenv("JWT_ALGORITHM", "HS256")
+        self.jwt_algorithm: str = os.getenv("JWT_ALGORITHM", "HS256").strip()
+        if self.jwt_algorithm not in ALLOWED_JWT_ALGORITHMS:
+            raise ValueError(
+                f"JWT_ALGORITHM must be one of {sorted(ALLOWED_JWT_ALGORITHMS)}"
+            )
         self.access_token_expire_minutes: int = int(
             os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
         )
