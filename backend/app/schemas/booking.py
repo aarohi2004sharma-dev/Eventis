@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from enum import Enum
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
 
 class BookingStatus(str, Enum):
@@ -17,6 +17,12 @@ class BookingBase(BaseModel):
 
     event_id: int = Field(..., gt=0)
     tickets: int = Field(..., ge=1)
+
+
+class BookingRequest(BaseModel):
+    """Schema for booking tickets via POST /api/events/{event_id}/book."""
+
+    tickets: StrictInt = Field(..., ge=1)
 
 
 class BookingCreate(BookingBase):
