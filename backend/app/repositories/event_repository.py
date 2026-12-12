@@ -3,11 +3,11 @@ from decimal import Decimal
 import time
 from typing import Any, Callable, Dict, List, Optional, TypeVar
 
-from sqlalchemy import text
+from sqlalchemy import func, text
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.models.booking import Booking
+from app.models.booking import Booking, BookingStatus
 from app.models.event import Event
 
 _T = TypeVar("_T")
@@ -19,6 +19,27 @@ _LOCK_RETRY_BASE_SECONDS = 0.01
 def get_event_by_id(db: Session, event_id: int) -> Optional[Event]:
     """Return the event matching the given ID, or None if not found."""
     return db.query(Event).filter(Event.id == event_id).first()
+
+
+def get_event_for_update(db: Session, event_id: int) -> Optional[Event]:
+    """Fetch an event by ID inside an active write transaction with row locking when supported."""
+    query = db.query(Event).filter(Event.id == event_id)
+    if not _is_sqlite_session(db):
+        query = query.with_for_update()
+    return query.first()
+
+
+def get_confirmed_booked_tickets(db: Session, event_id: int) -> int:
+    """Return the total number of tickets across Confirmed bookings for an event."""
+    total = (
+        db.query(func.coalesce(func.sum(Booking.tickets), 0))
+        .filter(
+            Booking.event_id == event_id,
+            Booking.status == BookingStatus.CONFIRMED,
+        )
+        .scalar()
+    )
+    return int(total or 0)
 
 
 def get_event_by_code(db: Session, event_code: str) -> Optional[Event]:
@@ -118,13 +139,24 @@ def create_event(
     return event
 
 
-def update_event(db: Session, event: Event, updates: Dict[str, Any]) -> Event:
-    """Apply validated field updates to an Event record and persist them."""
+def _assign_event_updates(event: Event, updates: Dict[str, Any]) -> None:
+    """Assign validated field updates onto an Event ORM instance."""
     for field, value in updates.items():
         setattr(event, field, value)
 
+
+def update_event(db: Session, event: Event, updates: Dict[str, Any]) -> Event:
+    """Apply validated field updates to an Event record and persist them."""
+    _assign_event_updates(event, updates)
     _commit_or_rollback(db)
     db.refresh(event)
+    return event
+
+
+def apply_event_updates(db: Session, event: Event, updates: Dict[str, Any]) -> Event:
+    """Apply validated field updates to an Event record inside an active transaction."""
+    _assign_event_updates(event, updates)
+    db.flush()
     return event
 
 
@@ -146,7 +178,7 @@ def _is_sqlite_lock_error(exc: OperationalError) -> bool:
     return "database is locked" in message or "database table is locked" in message
 
 
-def _execute_event_write_transaction(
+def execute_event_write_transaction(
     db: Session,
     operation: Callable[[], _T],
 ) -> _T:
@@ -190,14 +222,8 @@ def add_event_seats(db: Session, *, event_id: int, seats: int) -> Optional[Event
     if seats <= 0 or seats > _SQLITE_MAX_INT:
         raise ValueError("seats must be a positive integer within supported bounds")
 
-    is_sqlite = _is_sqlite_session(db)
-
     def _increment_atomically() -> Optional[Event]:
-        query = db.query(Event).filter(Event.id == event_id)
-        if not is_sqlite:
-            query = query.with_for_update()
-
-        event = query.first()
+        event = get_event_for_update(db, event_id)
         if event is None:
             return None
 
@@ -221,4 +247,4 @@ def add_event_seats(db: Session, *, event_id: int, seats: int) -> Optional[Event
         db.expire_all()
         return db.query(Event).filter(Event.id == event_id).first()
 
-    return _execute_event_write_transaction(db, _increment_atomically)
+    return execute_event_write_transaction(db, _increment_atomically)

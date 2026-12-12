@@ -202,34 +202,59 @@ def search_upcoming_events(
     )
 
 
-def update_event(db: Session, event_id: int, update_data: EventUpdate) -> Event:
-    """Validate and apply partial or full updates to an existing event."""
-    event = _get_event_or_raise(db, event_id)
-    updates = update_data.model_dump(exclude_unset=True)
-
-    if not updates:
-        return event
-
-    if any(value is None for value in updates.values()):
-        raise InvalidEventUpdateError("Event fields cannot be null")
-
-    if "event_code" in updates:
-        _ensure_unique_event_code(db, updates["event_code"], exclude_event_id=event.id)
-
-    if "event_date" in updates:
-        updates["event_date"] = _normalize_utc_datetime(updates["event_date"])
-
+def _validate_event_seat_capacity_update(
+    db: Session, event: Event, updates: dict
+) -> None:
+    """Ensure updated seat counts stay consistent with total_seats and confirmed bookings."""
     effective_total = updates.get("total_seats", event.total_seats)
     effective_available = updates.get("available_seats", event.available_seats)
     if effective_available > effective_total:
         raise InvalidEventUpdateError("available_seats cannot exceed total_seats")
 
-    try:
-        return event_repository.update_event(db, event, updates)
-    except IntegrityError as exc:
+    if "total_seats" in updates or "available_seats" in updates:
+        confirmed_booked_tickets = event_repository.get_confirmed_booked_tickets(
+            db, event.id
+        )
+        if effective_available + confirmed_booked_tickets > effective_total:
+            raise InvalidEventUpdateError(
+                "available_seats plus confirmed booked tickets cannot exceed total_seats"
+            )
+
+
+def update_event(db: Session, event_id: int, update_data: EventUpdate) -> Event:
+    """Validate and apply partial or full updates to an existing event atomically."""
+    updates = update_data.model_dump(exclude_unset=True)
+
+    def _update_atomically() -> Event:
+        # Acquire the Event row lock before any non-locking SELECT so snapshot-based
+        # isolation levels evaluate confirmed bookings after serialization.
+        event = event_repository.get_event_for_update(db, event_id)
+        if event is None:
+            raise EventNotFoundError()
+
+        if not updates:
+            return event
+
+        if any(value is None for value in updates.values()):
+            raise InvalidEventUpdateError("Event fields cannot be null")
+
         if "event_code" in updates:
             _ensure_unique_event_code(
                 db, updates["event_code"], exclude_event_id=event.id
+            )
+
+        if "event_date" in updates:
+            updates["event_date"] = _normalize_utc_datetime(updates["event_date"])
+
+        _validate_event_seat_capacity_update(db, event, updates)
+        return event_repository.apply_event_updates(db, event, updates)
+
+    try:
+        return event_repository.execute_event_write_transaction(db, _update_atomically)
+    except IntegrityError as exc:
+        if "event_code" in updates:
+            _ensure_unique_event_code(
+                db, updates["event_code"], exclude_event_id=event_id
             )
         raise InvalidEventUpdateError("Event update violates data constraints") from exc
 
