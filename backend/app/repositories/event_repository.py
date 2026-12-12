@@ -21,12 +21,48 @@ def get_event_by_code(db: Session, event_code: str) -> Optional[Event]:
 
 def list_upcoming_events(db: Session, current_time: datetime) -> List[Event]:
     """Return upcoming events strictly after current_time in chronological order."""
-    return (
-        db.query(Event)
-        .filter(Event.event_date > current_time)
-        .order_by(Event.event_date.asc(), Event.id.asc())
-        .all()
-    )
+    return search_upcoming_events(db, current_time=current_time)
+
+
+def _escape_like_pattern(value: str) -> str:
+    """Escape SQL LIKE wildcard characters so user input matches literally."""
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def search_upcoming_events(
+    db: Session,
+    *,
+    current_time: datetime,
+    name: Optional[str] = None,
+    venue: Optional[str] = None,
+    category: Optional[str] = None,
+    start_date: Optional[datetime] = None,
+    end_date: Optional[datetime] = None,
+    min_price: Optional[Decimal] = None,
+    max_price: Optional[Decimal] = None,
+) -> List[Event]:
+    """Return upcoming events matching all supplied filters in chronological order."""
+    query = db.query(Event).filter(Event.event_date > current_time)
+
+    for column, text_filter in (
+        (Event.name, name),
+        (Event.venue, venue),
+        (Event.category, category),
+    ):
+        if text_filter is not None:
+            pattern = f"%{_escape_like_pattern(text_filter)}%"
+            query = query.filter(column.ilike(pattern, escape="\\"))
+
+    if start_date is not None:
+        query = query.filter(Event.event_date >= start_date)
+    if end_date is not None:
+        query = query.filter(Event.event_date <= end_date)
+    if min_price is not None:
+        query = query.filter(Event.ticket_price >= min_price)
+    if max_price is not None:
+        query = query.filter(Event.ticket_price <= max_price)
+
+    return query.order_by(Event.event_date.asc(), Event.id.asc()).all()
 
 
 def has_bookings(db: Session, event_id: int) -> bool:

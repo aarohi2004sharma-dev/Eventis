@@ -1,4 +1,6 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, time, timezone
+from decimal import Decimal, InvalidOperation
+import re
 from typing import List, Optional
 
 from sqlalchemy.exc import IntegrityError
@@ -38,6 +40,13 @@ class EventDeletionConflictError(Exception):
     def __init__(
         self, message: str = "Cannot delete event with existing bookings"
     ) -> None:
+        super().__init__(message)
+
+
+class InvalidEventSearchError(Exception):
+    """Raised when event search query parameters fail validation."""
+
+    def __init__(self, message: str = "Invalid event search parameters") -> None:
         super().__init__(message)
 
 
@@ -90,6 +99,107 @@ def list_upcoming_events(db: Session) -> List[Event]:
     """Return upcoming events strictly after current UTC time in chronological order."""
     current_utc_time = datetime.now(timezone.utc)
     return event_repository.list_upcoming_events(db, current_utc_time)
+
+
+def _normalize_optional_text(value: Optional[str]) -> Optional[str]:
+    """Trim whitespace and convert empty strings to None."""
+    if value is None:
+        return None
+    stripped = value.strip()
+    return stripped or None
+
+
+def _parse_search_datetime(
+    raw_value: Optional[str], *, field_name: str, is_end_bound: bool
+) -> Optional[datetime]:
+    """Parse an ISO-8601 datetime or YYYY-MM-DD date string into UTC datetime."""
+    cleaned = _normalize_optional_text(raw_value)
+    if cleaned is None:
+        return None
+
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", cleaned):
+        try:
+            parsed_date = date.fromisoformat(cleaned)
+        except ValueError as exc:
+            raise InvalidEventSearchError(
+                f"Invalid {field_name}: '{cleaned}'"
+            ) from exc
+
+        bound_time = time.max if is_end_bound else time.min
+        return datetime.combine(parsed_date, bound_time, tzinfo=timezone.utc)
+
+    iso_candidate = f"{cleaned[:-1]}+00:00" if cleaned.endswith(("Z", "z")) else cleaned
+    try:
+        parsed_dt = datetime.fromisoformat(iso_candidate)
+    except ValueError as exc:
+        raise InvalidEventSearchError(f"Invalid {field_name}: '{cleaned}'") from exc
+
+    return _normalize_utc_datetime(parsed_dt)
+
+
+def _parse_search_price(
+    raw_value: Optional[str], *, field_name: str
+) -> Optional[Decimal]:
+    """Parse and validate a non-negative Decimal price filter."""
+    cleaned = _normalize_optional_text(raw_value)
+    if cleaned is None:
+        return None
+
+    try:
+        parsed_price = Decimal(cleaned)
+    except InvalidOperation as exc:
+        raise InvalidEventSearchError(f"Invalid {field_name}: '{cleaned}'") from exc
+
+    if not parsed_price.is_finite() or parsed_price < 0:
+        raise InvalidEventSearchError(
+            f"{field_name} must be a non-negative number"
+        )
+
+    return parsed_price
+
+
+def search_upcoming_events(
+    db: Session,
+    *,
+    name: Optional[str] = None,
+    venue: Optional[str] = None,
+    category: Optional[str] = None,
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+    min_price: Optional[str] = None,
+    max_price: Optional[str] = None,
+) -> List[Event]:
+    """Validate search filters, normalize UTC dates, and return matching upcoming events."""
+    parsed_start = _parse_search_datetime(
+        start_date, field_name="start_date", is_end_bound=False
+    )
+    parsed_end = _parse_search_datetime(
+        end_date, field_name="end_date", is_end_bound=True
+    )
+    if parsed_start is not None and parsed_end is not None and parsed_start > parsed_end:
+        raise InvalidEventSearchError("start_date cannot be after end_date")
+
+    parsed_min_price = _parse_search_price(min_price, field_name="min_price")
+    parsed_max_price = _parse_search_price(max_price, field_name="max_price")
+    if (
+        parsed_min_price is not None
+        and parsed_max_price is not None
+        and parsed_min_price > parsed_max_price
+    ):
+        raise InvalidEventSearchError("min_price cannot be greater than max_price")
+
+    current_utc_time = datetime.now(timezone.utc)
+    return event_repository.search_upcoming_events(
+        db,
+        current_time=current_utc_time,
+        name=_normalize_optional_text(name),
+        venue=_normalize_optional_text(venue),
+        category=_normalize_optional_text(category),
+        start_date=parsed_start,
+        end_date=parsed_end,
+        min_price=parsed_min_price,
+        max_price=parsed_max_price,
+    )
 
 
 def update_event(db: Session, event_id: int, update_data: EventUpdate) -> Event:
