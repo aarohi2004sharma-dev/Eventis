@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  --color-coral: #E65747;
+  --color-yellow: #F5C46B;
+  --color-butter: #FAEB95;
+  --color-mint: #90DCCA;
+  --color-bg: #FDFBF7;
+  --color-surface: #FFFFFF;
+  --color-ink: #1F2937;
+  --color-muted: #6B7280;
+  --color-border: #E5E7EB;
+  --color-disabled: #D1D5DB;
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--color-coral);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes eventisFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.eventis-page-enter {
+  animation: eventisFadeUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eventis-page-enter {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
