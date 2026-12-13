@@ -165,9 +165,10 @@ describe("Additional Phase 9.1 coverage", () => {
     await user.click(screen.getByRole("button", { name: /logout/i }));
 
     const primaryNav = screen.getByRole("navigation", { name: /primary navigation/i });
-    expect(within(primaryNav).getByRole("link", { name: /sign in/i })).toHaveAttribute(
+    expect(within(primaryNav).queryByRole("link", { name: /sign in/i })).not.toBeInTheDocument();
+    expect(within(primaryNav).getByRole("link", { name: /register/i })).toHaveAttribute(
       "href",
-      "/login"
+      "/register"
     );
     expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull();
   });

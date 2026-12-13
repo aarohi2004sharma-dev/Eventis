@@ -158,6 +158,7 @@ export default function AdminDashboardPage() {
   const confirmDeleteButtonRef = useRef(null);
   const deleteTriggerRefs = useRef(new Map());
   const restoreDeleteFocusIdRef = useRef(null);
+  const formSectionRef = useRef(null);
 
   useEffect(() => {
     if (confirmDeleteId !== null) {
@@ -228,6 +229,7 @@ export default function AdminDashboardPage() {
       total_seats: String(eventItem.total_seats ?? ""),
       available_seats: String(eventItem.available_seats ?? ""),
     });
+    formSectionRef.current?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
   }
 
   function handleCancelEdit() {
@@ -379,20 +381,28 @@ export default function AdminDashboardPage() {
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <section
+          ref={formSectionRef}
           aria-label={editingEventId !== null ? "Edit event" : "Create event"}
           className={`self-start rounded-2xl border bg-surface p-6 shadow-xs lg:col-span-5 lg:sticky lg:top-32 ${
             editingEventId !== null ? "border-yellow ring-2 ring-butter/80" : "border-border"
           }`}
         >
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold text-ink">
-              {editingEventId !== null ? "Edit Event" : "Create New Event"}
-            </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-bold text-ink">
+                {editingEventId !== null ? "Edit Event" : "Create New Event"}
+              </h2>
+              {editingEvent ? (
+                <p className="mt-0.5 text-xs font-medium text-muted">
+                  Editing: {editingEvent.name}
+                </p>
+              ) : null}
+            </div>
             {editingEventId !== null ? (
               <button
                 type="button"
                 onClick={handleCancelEdit}
-                className="text-xs font-semibold text-coral hover:underline cursor-pointer"
+                className="rounded-lg border border-yellow bg-butter/50 px-2.5 py-1 text-xs font-semibold text-ink transition-colors hover:bg-butter cursor-pointer"
               >
                 Cancel Edit
               </button>

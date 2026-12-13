@@ -95,11 +95,9 @@ export default function Layout() {
             {isAuthenticated ? (
               isAdmin ? (
                 <>
-                  <NavLink to="/admin" className={navLinkClass} onClick={closeMobileMenu}>
-                    Admin Dashboard
-                  </NavLink>
-                  <span className="inline-flex max-w-full self-start items-center truncate rounded-full border border-yellow/60 bg-yellow/45 px-3 py-1 text-xs font-semibold text-ink md:max-w-[220px] md:self-auto">
-                    Admin · {user?.email}
+                  <span className="inline-flex max-w-full self-start items-center gap-1.5 truncate rounded-lg border border-yellow/50 bg-bg px-2.5 py-1 text-xs font-semibold text-ink md:max-w-[220px] md:self-auto">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-yellow" aria-hidden="true" />
+                    <span className="truncate">Admin · {user?.email}</span>
                   </span>
                   <button
                     type="button"
@@ -117,8 +115,9 @@ export default function Layout() {
                   <NavLink to="/my-bookings" className={navLinkClass} onClick={closeMobileMenu}>
                     My Bookings
                   </NavLink>
-                  <span className="inline-flex max-w-full self-start items-center truncate rounded-full border border-butter bg-butter/80 px-3 py-1 text-xs font-medium text-ink md:max-w-[220px] md:self-auto">
-                    {user?.email}
+                  <span className="inline-flex max-w-full self-start items-center gap-1.5 truncate rounded-lg border border-border/80 bg-bg px-2.5 py-1 text-xs font-medium text-muted md:max-w-[220px] md:self-auto">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-mint" aria-hidden="true" />
+                    <span className="truncate">{user?.email}</span>
                   </span>
                   <button
                     type="button"
@@ -131,9 +130,6 @@ export default function Layout() {
               )
             ) : (
               <>
-                <NavLink to="/login" className={navLinkClass} onClick={closeMobileMenu}>
-                  Sign In
-                </NavLink>
                 <Link
                   to="/register"
                   onClick={closeMobileMenu}

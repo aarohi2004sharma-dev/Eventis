@@ -140,19 +140,16 @@ export default function EventsPage() {
                 : "Browse upcoming concerts, conferences, and community gatherings with real-time seat availability."}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
-            <span className="inline-flex items-center rounded-full bg-mint px-3.5 py-1.5 text-xs font-semibold text-ink shadow-2xs">
-              Instant Seat Reservation
-            </span>
-            {user ? (
+          {user ? (
+            <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
               <Link
                 to="/my-bookings"
-                className="inline-flex items-center rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-ink shadow-2xs transition-colors hover:bg-butter/70"
+                className="inline-flex items-center rounded-xl bg-coral px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-opacity hover:opacity-90"
               >
                 View My Bookings
               </Link>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </div>
       </section>
 
@@ -216,7 +213,7 @@ export default function EventsPage() {
           error ? (
             <button
               type="button"
-              onClick={loadUpcomingEvents}
+              onClick={handleResetFilters}
               className="rounded-lg bg-coral px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
             >
               Reload Events

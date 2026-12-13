@@ -53,7 +53,7 @@ describe("Phase 1: Login-first entry, role-based redirects, dashboards, and rout
       "href",
       "/register"
     );
-    expect(screen.getByRole("link", { name: /^sign in$/i })).toHaveAttribute("href", "/login");
+    expect(screen.queryByRole("link", { name: /^sign in$/i })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /^register$/i })).toHaveAttribute(
       "href",
       "/register"
@@ -107,7 +107,8 @@ describe("Phase 1: Login-first entry, role-based redirects, dashboards, and rout
     expect(
       await screen.findByRole("heading", { name: /admin dashboard/i })
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /admin dashboard/i })).toHaveAttribute("href", "/admin");
+    expect(screen.queryByRole("link", { name: /^admin dashboard$/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/admin · owner\.eventis@gmail\.com/i)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /my bookings/i })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /logout/i }));

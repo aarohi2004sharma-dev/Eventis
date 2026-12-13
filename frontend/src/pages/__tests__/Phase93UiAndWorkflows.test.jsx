@@ -70,9 +70,9 @@ describe("Phase 9.3 responsive navigation, accessibility, and workflow regressio
     await user.click(menuToggle);
     expect(menuToggle).toHaveAttribute("aria-expanded", "true");
 
-    await user.click(within(nav).getByRole("link", { name: /sign in/i }));
+    await user.click(within(nav).getByRole("link", { name: /^register$/i }));
     expect(
-      await screen.findByRole("heading", { name: /sign in to eventis/i })
+      await screen.findByRole("heading", { name: /create your account/i })
     ).toBeInTheDocument();
     expect(menuToggle).toHaveAttribute("aria-expanded", "false");
   });
@@ -111,12 +111,6 @@ describe("Phase 9.3 responsive navigation, accessibility, and workflow regressio
     expect(countStatus).toHaveAttribute("aria-live", "polite");
 
     await user.click(screen.getByRole("button", { name: /logout/i }));
-    await user.click(
-      within(screen.getByRole("navigation", { name: /primary navigation/i })).getByRole(
-        "link",
-        { name: /sign in/i }
-      )
-    );
     await user.click(screen.getByRole("button", { name: /^sign in$/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -280,8 +274,8 @@ describe("Phase 9.3 responsive navigation, accessibility, and workflow regressio
       await screen.findByRole("heading", { name: /admin dashboard/i })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /^admin dashboard$/i })
-    ).toHaveAttribute("href", "/admin");
+      screen.queryByRole("link", { name: /^admin dashboard$/i })
+    ).not.toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/event code/i), "EVT-501");
     await user.type(screen.getByLabelText(/category/i), "Music");

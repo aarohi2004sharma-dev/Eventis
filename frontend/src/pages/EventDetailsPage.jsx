@@ -336,7 +336,10 @@ export default function EventDetailsPage() {
                         (parsedTickets !== null && parsedTickets <= 1)
                       }
                       onClick={() => {
-                        const next = Math.max(1, (parsedTickets ?? 2) - 1);
+                        const next = Math.min(
+                          event.available_seats,
+                          Math.max(1, (parsedTickets ?? 2) - 1)
+                        );
                         setTicketsInput(String(next));
                         if (bookingError) setBookingError("");
                       }}
@@ -374,7 +377,7 @@ export default function EventDetailsPage() {
                       onClick={() => {
                         const next = Math.min(
                           event.available_seats,
-                          (parsedTickets ?? 0) + 1
+                          Math.max(1, (parsedTickets ?? 0) + 1)
                         );
                         setTicketsInput(String(next));
                         if (bookingError) setBookingError("");

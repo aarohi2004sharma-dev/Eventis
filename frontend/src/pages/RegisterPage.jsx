@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AlertBanner from "../components/AlertBanner.jsx";
+import PasswordField from "../components/PasswordField.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
 export default function RegisterPage() {
@@ -141,28 +142,20 @@ export default function RegisterPage() {
               />
             </div>
 
-            <div>
-              <label htmlFor="register-password" className="block text-sm font-medium text-ink">
-                Password
-              </label>
-              <input
-                id="register-password"
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={8}
-                maxLength={128}
-                aria-invalid={fieldErrors.password ? "true" : undefined}
-                aria-describedby={error ? "register-error" : undefined}
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  clearFieldError("password");
-                }}
-                placeholder="At least 8 characters"
-                className="mt-1.5 w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-ink transition-colors placeholder:text-muted focus:border-coral focus:bg-surface focus:outline-none aria-[invalid=true]:border-coral"
-              />
-            </div>
+            <PasswordField
+              id="register-password"
+              autoComplete="new-password"
+              minLength={8}
+              maxLength={128}
+              invalid={Boolean(fieldErrors.password)}
+              describedBy={error ? "register-error" : undefined}
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                clearFieldError("password");
+              }}
+              placeholder="At least 8 characters"
+            />
 
             <button
               type="submit"

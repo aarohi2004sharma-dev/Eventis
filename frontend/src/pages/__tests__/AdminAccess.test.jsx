@@ -79,10 +79,10 @@ describe("Admin route protection and role-based navigation", () => {
     expect(
       await screen.findByRole("heading", { name: /admin dashboard/i })
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^admin dashboard$/i })).toHaveAttribute(
-      "href",
-      "/admin"
-    );
+    expect(
+      screen.queryByRole("link", { name: /^admin dashboard$/i })
+    ).not.toBeInTheDocument();
+    expect(screen.getByText(/admin · admin@eventis\.test/i)).toBeInTheDocument();
   });
 
   it("hides Admin link in Layout for guests and non-admin users on home page", async () => {

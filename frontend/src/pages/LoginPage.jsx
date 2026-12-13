@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import AlertBanner from "../components/AlertBanner.jsx";
+import PasswordField from "../components/PasswordField.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
 function resolvePostLoginPath(role, fromLocation) {
@@ -131,26 +132,18 @@ export default function LoginPage() {
               />
             </div>
 
-            <div>
-              <label htmlFor="login-password" className="block text-sm font-medium text-ink">
-                Password
-              </label>
-              <input
-                id="login-password"
-                type="password"
-                autoComplete="current-password"
-                required
-                aria-invalid={fieldErrors.password ? "true" : undefined}
-                aria-describedby={error ? "login-error" : undefined}
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  clearFieldError("password");
-                }}
-                placeholder="Enter your password"
-                className="mt-1.5 w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-ink transition-colors placeholder:text-muted focus:border-coral focus:bg-surface focus:outline-none aria-[invalid=true]:border-coral"
-              />
-            </div>
+            <PasswordField
+              id="login-password"
+              autoComplete="current-password"
+              invalid={Boolean(fieldErrors.password)}
+              describedBy={error ? "login-error" : undefined}
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                clearFieldError("password");
+              }}
+              placeholder="Enter your password"
+            />
 
             <button
               type="submit"
