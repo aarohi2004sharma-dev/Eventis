@@ -1,0 +1,24 @@
+# Antigravity Conversation History — Eventis
+
+This folder contains the verbatim Antigravity conversation histories for the **Eventis – Event Ticket Booking System** project (`file:///Users/aarohisharma/Eventis`).
+All unrelated workspace conversations are excluded.
+
+Each session is provided in two forms:
+- **Readable Markdown transcripts (`*.md`)**: Verbatim chronological user prompts and assistant responses with timestamps and step indices.
+- **Original Raw JSONL logs (`raw_jsonl/*.jsonl`)**: Exact copies of Antigravity's original `transcript_full.jsonl` files (including tool calls, step events, and metadata).
+
+## Conversation Index
+
+| # | Topic / Phase | Conversation ID | Window (UTC) | User Turns | Assistant Replies | Transcript File | Raw Log |
+|---|---|---|---|---:|---:|---|---|
+| 1 | Eventis Backend Phase 1 & Phase 2 (Setup, Models, Registration & JWT Auth) | `6d926462-a0cb-4299-81ed-529d8ad8a19e` | 2026-12-11T03:37:18Z to 2026-12-12T02:36:19Z | 18 | 18 | [01_backend_phase1_phase2_setup_models_and_auth.md](01_backend_phase1_phase2_setup_models_and_auth.md) | [01_backend_phase1_phase2_setup_models_and_auth.jsonl](raw_jsonl/01_backend_phase1_phase2_setup_models_and_auth.jsonl) |
+| 2 | Eventis Backend Phase 3 (Event Management CRUD) | `01beef39-7431-4dbc-94a8-fefccd545a7e` | 2026-12-12T02:43:16Z to 2026-12-12T07:39:50Z | 5 | 18 | [02_backend_phase3_event_crud.md](02_backend_phase3_event_crud.md) | [02_backend_phase3_event_crud.jsonl](raw_jsonl/02_backend_phase3_event_crud.jsonl) |
+| 3 | Subagent (Parent 02): Phase 3 Backend Server Startup | `6e65164d-16ad-4726-94a6-283cb3fa70d7` | 2026-12-12T03:12:48Z to 2026-12-12T03:12:56Z | 0 | 1 | [02a_subagent_phase3_backend_server.md](02a_subagent_phase3_backend_server.md) | [02a_subagent_phase3_backend_server.jsonl](raw_jsonl/02a_subagent_phase3_backend_server.jsonl) |
+| 4 | Eventis Backend Phase 4 (Event Search & Filtering) | `25598375-1654-466d-8bef-4ac7ec5048d2` | 2026-12-12T03:14:56Z to 2026-12-12T03:57:07Z | 5 | 10 | [03_backend_phase4_event_search_and_filtering.md](03_backend_phase4_event_search_and_filtering.md) | [03_backend_phase4_event_search_and_filtering.jsonl](raw_jsonl/03_backend_phase4_event_search_and_filtering.jsonl) |
+| 5 | Eventis Backend Phase 5 & Phase 6 (Ticket Booking, History & Cancellation) | `7325b4d9-7788-4e0c-bcfa-6e4b733cb9a7` | 2026-12-12T03:58:31Z to 2026-12-12T04:31:35Z | 8 | 20 | [04_backend_phase5_phase6_booking_and_cancellation.md](04_backend_phase5_phase6_booking_and_cancellation.md) | [04_backend_phase5_phase6_booking_and_cancellation.jsonl](raw_jsonl/04_backend_phase5_phase6_booking_and_cancellation.jsonl) |
+| 6 | Eventis Backend Phase 7 (Admin Seat Management) | `e0a4b36b-9919-4dba-a73d-542b57d82975` | 2026-12-12T07:40:03Z to 2026-12-12T07:46:56Z | 3 | 3 | [05_backend_phase7_admin_seat_management.md](05_backend_phase7_admin_seat_management.md) | [05_backend_phase7_admin_seat_management.jsonl](raw_jsonl/05_backend_phase7_admin_seat_management.jsonl) |
+| 7 | Eventis Backend Phase 8 (Backend Integration & Final Verification) | `53720eb5-3154-4cf7-95a7-f193c5b76c12` | 2026-12-12T07:52:08Z to 2026-12-12T08:27:57Z | 4 | 6 | [06_backend_phase8_integration_and_verification.md](06_backend_phase8_integration_and_verification.md) | [06_backend_phase8_integration_and_verification.jsonl](raw_jsonl/06_backend_phase8_integration_and_verification.jsonl) |
+| 8 | Eventis Frontend Phase 9 (Architecture Inspection & Plan) | `5684729a-6f55-4e9d-8f82-9b070c38acde` | 2026-12-12T09:04:35Z to 2026-12-12T09:05:13Z | 1 | 1 | [07_frontend_phase9_architecture_and_plan.md](07_frontend_phase9_architecture_and_plan.md) | [07_frontend_phase9_architecture_and_plan.jsonl](raw_jsonl/07_frontend_phase9_architecture_and_plan.jsonl) |
+| 9 | Eventis Frontend Phase 9.1 & Phase 9.2 (Core UI, User Booking & Admin Features) | `f5b075bf-c24a-4ab0-baf1-7b32b2f72413` | 2026-12-12T09:09:29Z to 2026-12-12T09:48:30Z | 6 | 7 | [08_frontend_phase9_1_phase9_2_core_and_admin.md](08_frontend_phase9_1_phase9_2_core_and_admin.md) | [08_frontend_phase9_1_phase9_2_core_and_admin.jsonl](raw_jsonl/08_frontend_phase9_1_phase9_2_core_and_admin.jsonl) |
+| 10 | Eventis Frontend Phase 9.3, Role Flows, Single Admin, Step 1-7 & UI Polish | `aa9b7a98-c051-46e9-a269-1b03e27d2214` | 2026-12-12T09:49:55Z to 2026-12-13T03:29:04Z | 20 | 21 | [09_frontend_phase9_3_and_ui_ux_refinements.md](09_frontend_phase9_3_and_ui_ux_refinements.md) | [09_frontend_phase9_3_and_ui_ux_refinements.jsonl](raw_jsonl/09_frontend_phase9_3_and_ui_ux_refinements.jsonl) |
+| 11 | Subagent (Parent 09): Live Browser E2E Verifier | `50f5d768-91dd-4f11-92a9-ea3cb83c2fa0` | 2026-12-12T12:09:22Z to 2026-12-12T12:09:32Z | 0 | 1 | [09a_subagent_browser_e2e_verifier.md](09a_subagent_browser_e2e_verifier.md) | [09a_subagent_browser_e2e_verifier.jsonl](raw_jsonl/09a_subagent_browser_e2e_verifier.jsonl) |

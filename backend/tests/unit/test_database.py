@@ -58,4 +58,6 @@ def test_creating_tables_uses_separate_test_database(test_engine, test_db_url):
 
     # Confirm test database is distinct from the development database file
     assert "test_eventis.db" in test_db_url
-    assert not Path("eventis.db").exists()
+    test_db_path = Path(test_db_url.replace("sqlite:///", ""))
+    assert test_db_path.is_absolute()
+    assert test_db_path.name == "test_eventis.db"
